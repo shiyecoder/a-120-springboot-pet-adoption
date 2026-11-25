@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 角色-菜单关联数据映射文件 -->
+<mapper namespace="com.pet.mapper.RoleMenuMapper">
+
+    <!-- 根据角色ID查询该角色关联的所有菜单ID -->
+    <select id="selectMenuIdsByRoleId" resultType="java.lang.Integer">
+        SELECT menu_id
+        FROM role_menu
+        WHERE role_id = #{roleId}
+    </select>
+
+    <!-- 根据角色ID删除所有关联的菜单记录（重新分配权限前调用） -->
+    <delete id="deleteByRoleId">
+        DELETE FROM role_menu WHERE role_id = #{roleId}
+    </delete>
+
+    <!-- 为角色批量分配菜单（使用foreach批量插入） -->
+    <insert id="batchInsert">
+        INSERT INTO role_menu (role_id, menu_id)
+        VALUES
+        <foreach collection="menuIds" item="menuId" separator=",">
+            (#{roleId}, #{menuId})
+        </foreach>
+    </insert>
+
+</mapper>

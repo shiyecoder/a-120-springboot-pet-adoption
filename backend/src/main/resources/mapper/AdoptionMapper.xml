@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 领养记录数据映射文件 -->
+<mapper namespace="com.pet.mapper.AdoptionMapper">
+
+    <!-- 领养记录结果集映射（包含关联的用户名、宠物名、宠物照片） -->
+    <resultMap id="AdoptionResultMap" type="com.pet.entity.Adoption">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="reason" property="reason"/>
+        <result column="home_environment" property="homeEnvironment"/>
+        <result column="material_photo" property="materialPhoto"/>
+        <result column="status" property="status"/>
+        <result column="review_comment" property="reviewComment"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="reviewTime" property="reviewTime"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+        <result column="username" property="username"/>
+        <result column="phone" property="phone"/>
+        <result column="petName" property="petName"/>
+        <result column="petCategory" property="petCategory"/>
+        <result column="petPhoto" property="petPhoto"/>
+    </resultMap>
+
+    <!-- 条件查询领养记录列表，关联用户表和宠物表 -->
+    <select id="selectList" resultMap="AdoptionResultMap">
+        SELECT a.id, a.user_id, a.pet_id, a.reason, a.home_environment, a.material_photo,
+               a.status, a.review_comment, a.reviewer_id,
+               DATE_FORMAT(a.review_time, '%Y-%m-%d %H:%i:%s') AS reviewTime,
+               DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(a.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS username,
+               u.phone AS phone,
+               p.name AS petName,
+               p.category AS petCategory,
+               p.photo AS petPhoto
+        FROM adoption a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        LEFT JOIN pet p ON a.pet_id = p.id
+        <where>
+            <if test="userId != null">
+                AND a.user_id = #{userId}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="petName != null and petName != ''">
+                AND p.name LIKE CONCAT('%', #{petName}, '%')
+            </if>
+        </where>
+        ORDER BY a.id DESC
+    </select>
+
+    <!-- 根据ID查询领养记录详情 -->
+    <select id="selectById" resultMap="AdoptionResultMap">
+        SELECT a.id, a.user_id, a.pet_id, a.reason, a.home_environment, a.material_photo,
+               a.status, a.review_comment, a.reviewer_id,
+               DATE_FORMAT(a.review_time, '%Y-%m-%d %H:%i:%s') AS reviewTime,
+               DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(a.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS username,
+               u.phone AS phone,
+               p.name AS petName,
+               p.category AS petCategory,
+               p.photo AS petPhoto
+        FROM adoption a
+        LEFT JOIN `user` u ON a.user_id = u.id
+        LEFT JOIN pet p ON a.pet_id = p.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 根据用户ID和宠物ID查询领养记录（避免重复申请） -->
+    <select id="selectByUserAndPet" resultMap="AdoptionResultMap">
+        SELECT a.id, a.user_id, a.pet_id, a.reason, a.status, a.review_comment,
+               DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(a.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt
+        FROM adoption a
+        WHERE a.user_id = #{userId} AND a.pet_id = #{petId}
+    </select>
+
+    <!-- 新增领养申请 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adoption (user_id, pet_id, reason, home_environment, material_photo, status, created_at, updated_at)
+        VALUES (#{userId}, #{petId}, #{reason}, #{homeEnvironment}, #{materialPhoto}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改领养记录（审核操作） -->
+    <update id="updateById">
+        UPDATE adoption
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="reviewComment != null">review_comment = #{reviewComment},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="homeEnvironment != null">home_environment = #{homeEnvironment},</if>
+            <if test="materialPhoto != null">material_photo = #{materialPhoto},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除领养记录 -->
+    <delete id="deleteById">
+        DELETE FROM adoption WHERE id = #{id}
+    </delete>
+
+    <!-- 查询领养记录总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM adoption
+    </select>
+
+    <!-- 按审核状态统计领养数量 -->
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM adoption WHERE status = #{status}
+    </select>
+
+    <!-- 统计指定月份范围内每月的领养数量（用于图表） -->
+    <select id="countByMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+               COUNT(*) AS count
+        FROM adoption
+        WHERE DATE_FORMAT(created_at, '%Y-%m') &gt;= #{startMonth}
+          AND DATE_FORMAT(created_at, '%Y-%m') &lt;= #{endMonth}
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+</mapper>

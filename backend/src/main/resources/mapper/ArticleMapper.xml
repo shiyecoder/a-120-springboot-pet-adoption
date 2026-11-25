@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 文章/公告数据映射文件 -->
+<mapper namespace="com.pet.mapper.ArticleMapper">
+
+    <!-- 文章结果集映射（包含作者名称） -->
+    <resultMap id="ArticleResultMap" type="com.pet.entity.Article">
+        <id column="id" property="id"/>
+        <result column="author_id" property="authorId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="cover" property="cover"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+        <result column="authorName" property="authorName"/>
+    </resultMap>
+
+    <!-- 条件查询文章列表，关联用户表获取作者名称 -->
+    <select id="selectList" resultMap="ArticleResultMap">
+        SELECT a.id, a.author_id, a.title, a.content, a.cover, a.view_count,
+               DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(a.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS authorName
+        FROM article a
+        LEFT JOIN `user` u ON a.author_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND a.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY a.id DESC
+    </select>
+
+    <!-- 根据ID查询文章详情 -->
+    <select id="selectById" resultMap="ArticleResultMap">
+        SELECT a.id, a.author_id, a.title, a.content, a.cover, a.view_count,
+               DATE_FORMAT(a.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(a.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS authorName
+        FROM article a
+        LEFT JOIN `user` u ON a.author_id = u.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 新增文章 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (author_id, title, content, cover, view_count, created_at, updated_at)
+        VALUES (#{authorId}, #{title}, #{content}, #{cover}, #{viewCount}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改文章 -->
+    <update id="updateById">
+        UPDATE article
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除文章 -->
+    <delete id="deleteById">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <!-- 更新文章浏览量（自增1） -->
+    <update id="updateViewCount">
+        UPDATE article SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

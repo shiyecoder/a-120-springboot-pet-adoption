@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 收藏数据映射文件 -->
+<mapper namespace="com.pet.mapper.FavoriteMapper">
+
+    <!-- 收藏结果集映射（含关联的宠物/文章字段） -->
+    <resultMap id="FavoriteResultMap" type="com.pet.entity.Favorite">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="target_id" property="targetId"/>
+        <result column="target_type" property="targetType"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_photo" property="petPhoto"/>
+        <result column="pet_breed" property="petBreed"/>
+        <result column="pet_category" property="petCategory"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="article_cover" property="articleCover"/>
+        <result column="article_summary" property="articleSummary"/>
+    </resultMap>
+
+    <!-- 查询用户的收藏列表，关联宠物/文章表获取目标详情 -->
+    <select id="selectByUser" resultMap="FavoriteResultMap">
+        SELECT f.id, f.user_id, f.target_id, f.target_type,
+               DATE_FORMAT(f.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               p.name AS pet_name, p.photo AS pet_photo, p.breed AS pet_breed, p.category AS pet_category,
+               a.title AS article_title, a.cover AS article_cover, LEFT(a.content, 100) AS article_summary
+        FROM favorite f
+        LEFT JOIN pet p ON f.target_id = p.id AND f.target_type = 'pet'
+        LEFT JOIN article a ON f.target_id = a.id AND f.target_type = 'article'
+        <where>
+            AND f.user_id = #{userId}
+            <if test="targetType != null and targetType != ''">AND f.target_type = #{targetType}</if>
+        </where>
+        ORDER BY f.id DESC
+    </select>
+
+    <!-- 查询用户是否已收藏某目标（用于判断收藏状态） -->
+    <select id="selectByUserAndTarget" resultMap="FavoriteResultMap">
+        SELECT id, user_id, target_id, target_type,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM favorite
+        WHERE user_id = #{userId}
+          AND target_id = #{targetId}
+          AND target_type = #{targetType}
+    </select>
+
+    <!-- 新增收藏 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO favorite (user_id, target_id, target_type, created_at)
+        VALUES (#{userId}, #{targetId}, #{targetType}, NOW())
+    </insert>
+
+    <!-- 根据ID删除收藏 -->
+    <delete id="deleteById">
+        DELETE FROM favorite WHERE id = #{id}
+    </delete>
+
+    <!-- 根据用户ID和目标信息取消收藏 -->
+    <delete id="deleteByUserAndTarget">
+        DELETE FROM favorite
+        WHERE user_id = #{userId}
+          AND target_id = #{targetId}
+          AND target_type = #{targetType}
+    </delete>
+
+</mapper>

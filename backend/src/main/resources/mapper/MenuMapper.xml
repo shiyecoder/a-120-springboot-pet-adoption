@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 菜单数据映射文件 -->
+<mapper namespace="com.pet.mapper.MenuMapper">
+
+    <!-- 菜单结果集映射 -->
+    <resultMap id="MenuResultMap" type="com.pet.entity.Menu">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="path" property="path"/>
+        <result column="icon" property="icon"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="visible" property="visible"/>
+        <result column="createdAt" property="createdAt"/>
+    </resultMap>
+
+    <!-- 查询全部菜单，按排序号升序排列 -->
+    <select id="selectAll" resultMap="MenuResultMap">
+        SELECT id, name, path, icon, parent_id, sort_order, visible,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM menu
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <!-- 根据角色ID查询该角色拥有的菜单列表（通过role_menu中间表关联） -->
+    <select id="selectByRoleId" resultMap="MenuResultMap">
+        SELECT m.id, m.name, m.path, m.icon, m.parent_id, m.sort_order, m.visible,
+               DATE_FORMAT(m.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM menu m
+        INNER JOIN role_menu rm ON m.id = rm.menu_id
+        WHERE rm.role_id = #{roleId}
+          AND m.visible = 1
+        ORDER BY m.sort_order ASC, m.id ASC
+    </select>
+
+    <!-- 根据ID查询菜单详情 -->
+    <select id="selectById" resultMap="MenuResultMap">
+        SELECT id, name, path, icon, parent_id, sort_order, visible,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM menu
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增菜单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO menu (name, path, icon, parent_id, sort_order, visible, created_at)
+        VALUES (#{name}, #{path}, #{icon}, #{parentId}, #{sortOrder}, #{visible}, NOW())
+    </insert>
+
+    <!-- 根据ID修改菜单信息 -->
+    <update id="updateById">
+        UPDATE menu
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="visible != null">visible = #{visible},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除菜单 -->
+    <delete id="deleteById">
+        DELETE FROM menu WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,91 @@
+/* 全局样式 - 宠物领养管理系统 */
+/* 专业商业化配色方案：蓝灰色调 */
+
+:root {
+  --primary-color: #2563EB;
+  --primary-light: #3B82F6;
+  --primary-dark: #1D4ED8;
+  --success-color: #10B981;
+  --warning-color: #F59E0B;
+  --danger-color: #EF4444;
+  --info-color: #6B7280;
+  --bg-color: #F3F4F6;
+  --sidebar-bg: #1E293B;
+  --sidebar-text: #CBD5E1;
+  --text-primary: #1F2937;
+  --text-secondary: #6B7280;
+  --text-light: #9CA3AF;
+  --border-color: #E5E7EB;
+  --card-bg: #FFFFFF;
+}
+
+/* Override Element Plus primary color */
+:root {
+  --el-color-primary: #2563EB;
+  --el-color-primary-light-3: #60A5FA;
+  --el-color-primary-light-5: #93C5FD;
+  --el-color-primary-light-7: #BFDBFE;
+  --el-color-primary-light-8: #DBEAFE;
+  --el-color-primary-light-9: #EFF6FF;
+  --el-color-primary-dark-2: #1D4ED8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #C4C6CF;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Table header should not have fixed widths */
+.el-table th.el-table__cell {
+  min-width: auto !important;
+}
+.el-table .el-table__header th {
+  background-color: #F8FAFC !important;
+  color: #374151 !important;
+  font-weight: 600;
+}
+
+/* Card styles */
+.el-card {
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+/* Button refinements */
+.el-button--primary {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+}
+
+/* Pagination center */
+.el-pagination {
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Search form select width */
+.el-select {
+  min-width: 160px;
+  max-width: 220px;
+}

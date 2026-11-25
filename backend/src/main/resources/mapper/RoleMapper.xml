@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 角色数据映射文件 -->
+<mapper namespace="com.pet.mapper.RoleMapper">
+
+    <!-- 角色结果集映射 -->
+    <resultMap id="RoleResultMap" type="com.pet.entity.Role">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="description" property="description"/>
+        <result column="createdAt" property="createdAt"/>
+    </resultMap>
+
+    <!-- 条件查询角色列表，支持按名称模糊搜索 -->
+    <select id="selectList" resultMap="RoleResultMap">
+        SELECT id, name, code, description,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM role
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <!-- 根据ID查询角色详情 -->
+    <select id="selectById" resultMap="RoleResultMap">
+        SELECT id, name, code, description,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt
+        FROM role
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增角色 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO role (name, code, description, created_at)
+        VALUES (#{name}, #{code}, #{description}, NOW())
+    </insert>
+
+    <!-- 根据ID修改角色信息 -->
+    <update id="updateById">
+        UPDATE role
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除角色 -->
+    <delete id="deleteById">
+        DELETE FROM role WHERE id = #{id}
+    </delete>
+
+</mapper>

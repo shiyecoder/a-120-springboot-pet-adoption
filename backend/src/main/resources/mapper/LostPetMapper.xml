@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 寻宠启事数据映射文件 -->
+<mapper namespace="com.pet.mapper.LostPetMapper">
+
+    <!-- 寻宠启事结果集映射（包含发布者用户名） -->
+    <resultMap id="LostPetResultMap" type="com.pet.entity.LostPet">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="photo" property="photo"/>
+        <result column="contact" property="contact"/>
+        <result column="location" property="location"/>
+        <result column="status" property="status"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+        <result column="username" property="username"/>
+    </resultMap>
+
+    <!-- 条件查询寻宠启事列表，关联用户表获取发布者用户名 -->
+    <select id="selectList" resultMap="LostPetResultMap">
+        SELECT lp.id, lp.user_id, lp.title, lp.content, lp.photo,
+               lp.contact, lp.location, lp.status,
+               DATE_FORMAT(lp.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(lp.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS username
+        FROM lost_pet lp
+        LEFT JOIN `user` u ON lp.user_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND lp.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND lp.status = #{status}
+            </if>
+        </where>
+        ORDER BY lp.id DESC
+    </select>
+
+    <!-- 根据ID查询寻宠启事详情 -->
+    <select id="selectById" resultMap="LostPetResultMap">
+        SELECT lp.id, lp.user_id, lp.title, lp.content, lp.photo,
+               lp.contact, lp.location, lp.status,
+               DATE_FORMAT(lp.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(lp.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.nickname AS username
+        FROM lost_pet lp
+        LEFT JOIN `user` u ON lp.user_id = u.id
+        WHERE lp.id = #{id}
+    </select>
+
+    <!-- 新增寻宠启事 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO lost_pet (user_id, title, content, photo, contact, location, status, created_at, updated_at)
+        VALUES (#{userId}, #{title}, #{content}, #{photo}, #{contact}, #{location}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改寻宠启事 -->
+    <update id="updateById">
+        UPDATE lost_pet
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="photo != null">photo = #{photo},</if>
+            <if test="contact != null">contact = #{contact},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除寻宠启事 -->
+    <delete id="deleteById">
+        DELETE FROM lost_pet WHERE id = #{id}
+    </delete>
+
+</mapper>

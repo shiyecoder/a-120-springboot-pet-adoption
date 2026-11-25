@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 宠物数据映射文件 -->
+<mapper namespace="com.pet.mapper.PetMapper">
+
+    <!-- 宠物结果集映射 -->
+    <resultMap id="PetResultMap" type="com.pet.entity.Pet">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category" property="category"/>
+        <result column="breed" property="breed"/>
+        <result column="age" property="age"/>
+        <result column="gender" property="gender"/>
+        <result column="photo" property="photo"/>
+        <result column="health_status" property="healthStatus"/>
+        <result column="description" property="description"/>
+        <result column="adopt_status" property="adoptStatus"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 条件查询宠物列表，支持名称、品种、分类、领养状态筛选 -->
+    <select id="selectList" resultMap="PetResultMap">
+        SELECT id, name, category, breed, age, gender, photo,
+               health_status, description, adopt_status,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt
+        FROM pet
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="breed != null and breed != ''">
+                AND breed LIKE CONCAT('%', #{breed}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="adoptStatus != null">
+                AND adopt_status = #{adoptStatus}
+            </if>
+            <if test="gender != null and gender != ''">
+                AND gender = #{gender}
+            </if>
+            <if test="minAge != null">
+                AND age &gt;= #{minAge}
+            </if>
+            <if test="maxAge != null">
+                AND age &lt;= #{maxAge}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 根据ID查询宠物详情 -->
+    <select id="selectById" resultMap="PetResultMap">
+        SELECT id, name, category, breed, age, gender, photo,
+               health_status, description, adopt_status,
+               DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt
+        FROM pet
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增宠物 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pet (name, category, breed, age, gender, photo, health_status, description, adopt_status, created_at, updated_at)
+        VALUES (#{name}, #{category}, #{breed}, #{age}, #{gender}, #{photo}, #{healthStatus}, #{description}, #{adoptStatus}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改宠物信息 -->
+    <update id="updateById">
+        UPDATE pet
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="breed != null">breed = #{breed},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="photo != null">photo = #{photo},</if>
+            <if test="healthStatus != null">health_status = #{healthStatus},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="adoptStatus != null">adopt_status = #{adoptStatus},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除宠物 -->
+    <delete id="deleteById">
+        DELETE FROM pet WHERE id = #{id}
+    </delete>
+
+    <!-- 查询宠物总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM pet
+    </select>
+
+    <!-- 按领养状态统计宠物数量 -->
+    <select id="countByAdoptStatus" resultType="int">
+        SELECT COUNT(*) FROM pet WHERE adopt_status = #{status}
+    </select>
+
+    <!-- 按宠物分类统计数量（用于饼图/柱状图） -->
+    <select id="countByCategory" resultType="java.util.Map">
+        SELECT category AS name, COUNT(*) AS count
+        FROM pet
+        GROUP BY category
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按宠物品种统计数量 -->
+    <select id="countByBreed" resultType="java.util.Map">
+        SELECT breed AS name, COUNT(*) AS count
+        FROM pet
+        GROUP BY breed
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按健康状况统计数量 -->
+    <select id="countByHealthStatus" resultType="java.util.Map">
+        SELECT health_status AS name, COUNT(*) AS count
+        FROM pet
+        GROUP BY health_status
+        ORDER BY count DESC
+    </select>
+
+</mapper>

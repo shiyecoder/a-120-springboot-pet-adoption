@@ -1,0 +1,52 @@
+# ========================================
+# 宠物领养管理系统 - 应用配置文件
+# ========================================
+
+server:
+  # 服务端口号
+  port: 8083
+
+spring:
+  # 数据源配置（MySQL 数据库连接信息）
+  datasource:
+    # MySQL 8.x 驱动类
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址，包含字符编码和时区设置
+    url: jdbc:mysql://localhost:3306/pet_adoption?useSSL=false&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    # 数据库用户名
+    username: root
+    # 数据库密码
+    password: 123456
+  # 文件上传大小限制配置
+  servlet:
+    multipart:
+      # 单个文件最大大小
+      max-file-size: 10MB
+      # 请求最大大小
+      max-request-size: 10MB
+
+# MyBatis 配置
+mybatis:
+  # Mapper XML 文件扫描路径
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类别名包路径（简化 XML 中的类型引用）
+  type-aliases-package: com.pet.entity
+  configuration:
+    # 开启驼峰命名自动映射（数据库下划线字段 -> Java 驼峰属性）
+    map-underscore-to-camel-case: true
+    # 开启 SQL 日志输出到控制台（开发调试用，生产环境建议关闭）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# PageHelper 分页插件配置
+pagehelper:
+  # 指定数据库方言为 MySQL
+  helper-dialect: mysql
+  # 合理化分页参数（页码 <= 0 时查第一页，页码 > 总页数时查最后一页）
+  reasonable: true
+  # 支持通过方法参数传递分页参数
+  support-methods-arguments: true
+
+# 文件上传路径配置
+file:
+  upload:
+    path: ${user.dir}/uploads/

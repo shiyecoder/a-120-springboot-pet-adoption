@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 宠物动态数据映射文件 -->
+<mapper namespace="com.pet.mapper.PetDynamicMapper">
+
+    <!-- 宠物动态结果集映射（包含发布者用户名和头像） -->
+    <resultMap id="PetDynamicResultMap" type="com.pet.entity.PetDynamic">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="photo" property="photo"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+        <result column="username" property="username"/>
+        <result column="userAvatar" property="userAvatar"/>
+    </resultMap>
+
+    <!-- 条件查询宠物动态列表，关联用户表获取发布者用户名和头像 -->
+    <select id="selectList" resultMap="PetDynamicResultMap">
+        SELECT pd.id, pd.user_id, pd.title, pd.content, pd.photo, pd.like_count,
+               DATE_FORMAT(pd.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(pd.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.username AS username,
+               u.avatar AS userAvatar
+        FROM pet_dynamic pd
+        LEFT JOIN `user` u ON pd.user_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND pd.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="userId != null">
+                AND pd.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY pd.id DESC
+    </select>
+
+    <!-- 根据ID查询宠物动态详情 -->
+    <select id="selectById" resultMap="PetDynamicResultMap">
+        SELECT pd.id, pd.user_id, pd.title, pd.content, pd.photo, pd.like_count,
+               DATE_FORMAT(pd.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(pd.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               u.username AS username,
+               u.avatar AS userAvatar
+        FROM pet_dynamic pd
+        LEFT JOIN `user` u ON pd.user_id = u.id
+        WHERE pd.id = #{id}
+    </select>
+
+    <!-- 新增宠物动态 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pet_dynamic (user_id, title, content, photo, like_count, created_at, updated_at)
+        VALUES (#{userId}, #{title}, #{content}, #{photo}, #{likeCount}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改宠物动态 -->
+    <update id="updateById">
+        UPDATE pet_dynamic
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="photo != null">photo = #{photo},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除宠物动态 -->
+    <delete id="deleteById">
+        DELETE FROM pet_dynamic WHERE id = #{id}
+    </delete>
+
+</mapper>

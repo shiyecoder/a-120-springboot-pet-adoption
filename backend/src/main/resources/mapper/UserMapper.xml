@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 用户数据映射文件 -->
+<mapper namespace="com.pet.mapper.UserMapper">
+
+    <!-- 用户结果集映射（包含角色名称的关联字段） -->
+    <resultMap id="UserResultMap" type="com.pet.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="role_id" property="roleId"/>
+        <result column="status" property="status"/>
+        <result column="intro" property="intro"/>
+        <result column="createdAt" property="createdAt"/>
+        <result column="updatedAt" property="updatedAt"/>
+        <result column="roleName" property="roleName"/>
+    </resultMap>
+
+    <!-- 条件查询用户列表，左连接角色表获取角色名称 -->
+    <select id="selectList" resultMap="UserResultMap">
+        SELECT u.*,
+               DATE_FORMAT(u.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(u.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               r.name AS roleName
+        FROM `user` u
+        LEFT JOIN role r ON u.role_id = r.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND u.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+    <!-- 根据ID查询用户详情，左连接角色表 -->
+    <select id="selectById" resultMap="UserResultMap">
+        SELECT u.*,
+               DATE_FORMAT(u.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(u.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               r.name AS roleName
+        FROM `user` u
+        LEFT JOIN role r ON u.role_id = r.id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 根据用户名精确查询（登录校验、唯一性检查） -->
+    <select id="selectByUsername" resultMap="UserResultMap">
+        SELECT u.*,
+               DATE_FORMAT(u.created_at, '%Y-%m-%d %H:%i:%s') AS createdAt,
+               DATE_FORMAT(u.updated_at, '%Y-%m-%d %H:%i:%s') AS updatedAt,
+               r.name AS roleName
+        FROM `user` u
+        LEFT JOIN role r ON u.role_id = r.id
+        WHERE u.username = #{username}
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user` (username, password, nickname, avatar, phone, email, role_id, status, intro, created_at, updated_at)
+        VALUES (#{username}, #{password}, #{nickname}, #{avatar}, #{phone}, #{email}, #{roleId}, #{status}, #{intro}, NOW(), NOW())
+    </insert>
+
+    <!-- 根据ID修改用户信息（动态SQL，只更新非空字段） -->
+    <update id="updateById">
+        UPDATE `user`
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM `user` WHERE id = #{id}
+    </delete>
+
+    <!-- 查询用户总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM `user`
+    </select>
+
+    <!-- 统计指定月份新增的用户数量 -->
+    <select id="countByMonth" resultType="int">
+        SELECT COUNT(*) FROM `user`
+        WHERE DATE_FORMAT(created_at, '%Y-%m') = #{month}
+    </select>
+
+    <!-- 统计指定月份范围内每月新增用户数量（用于图表） -->
+    <select id="countByMonthRange" resultType="java.util.Map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+               COUNT(*) AS count
+        FROM `user`
+        WHERE DATE_FORMAT(created_at, '%Y-%m') &gt;= #{startMonth}
+          AND DATE_FORMAT(created_at, '%Y-%m') &lt;= #{endMonth}
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+</mapper>
